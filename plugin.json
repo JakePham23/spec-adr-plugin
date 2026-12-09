@@ -1,7 +1,7 @@
 {
   "name": "wf-plan-adr",
   "displayName": "WF Plan ADR (Domain 1 contracts)",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "description": "Standalone Domain 1 ADR contract pipeline with built-in spec-grill interview, spec-bridge (zero external spec-kit dependency), init/doctor CLI, multi-candidate ADR arena, AJR/ADP agent design policy, durable execution state, and dual JSON/Markdown rendering.",
   "suggestedPrompts": [
     "Run /wf-plan-adr for feature X",

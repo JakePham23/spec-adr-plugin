@@ -23,7 +23,7 @@ P=~/.gemini/config/plugins/wf-plan-adr
 python3 "$P/scripts/contracts.py" doctor --json
 python3 "$P/scripts/contracts.py" init specs/001-demo --with-project-files
 python3 "$P/scripts/contracts.py" validate specs/001-demo
-python3 "$P/scripts/contracts.py" mindmap-md specs/001-demo
+python3 "$P/scripts/contracts.py" mindmap-md specs/001-demo [--mode human|tech]
 python3 "$P/scripts/mindmap_render.py" specs/001-demo/mindmap/decisions.md specs/001-demo/mindmap/decisions.html
 python3 "$P/scripts/run_fitness.py" specs/001-demo
 python3 "$P/scripts/contracts.py" freeze specs/001-demo --approved-by <human> --model <orchestrator-model> [--provider <p>]

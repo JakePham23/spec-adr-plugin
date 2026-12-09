@@ -585,6 +585,8 @@ def _render_decisions_md(decisions_data: dict, src_hash: str) -> str:
         ex_str = ex.get("type", "") + (f" ({ex['name']})" if ex.get("name") else "")
         lines.append(f"## {d['id']}: {d['title']}")
         lines.append(f"- **Topic:** {d.get('topic')} (Domain {d.get('domain_ref')}) | **Status:** {d.get('status')}")
+        if (d.get("plain_summary") or "").strip():
+            lines.append(f"- **Summary:** {d['plain_summary'].strip()}")
         lines.append(f"- **Choice:** {d.get('choice')}")
         lines.append(f"- **Executor:** {ex_str} | **HITL:** {d.get('hitl') or 'none'}")
         lines.append(f"- **Fitness:** {', '.join(d.get('fitness', [])) or 'none'}\n")
@@ -1439,23 +1441,123 @@ def cmd_audit_prep(feature_dir: Path) -> dict:
     }
 
 
-def cmd_mindmap_md(feature_dir: Path) -> dict:
+def _short_text(text: str, limit: int = 140) -> str:
+    s = " ".join(str(text).split())
+    if len(s) <= limit:
+        return s
+    cut = s[:limit].rsplit(" ", 1)[0].rstrip(",;:")
+    return (cut or s[:limit]) + "..."
+
+
+def _load_optional_json(path: Path) -> dict | None:
+    if not path.is_file():
+        return None
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        return data if isinstance(data, dict) else None
+    except Exception:
+        return None
+
+
+def cmd_mindmap_md(feature_dir: Path, mode: str = "human") -> dict:
     dec_path = feature_dir / "decisions.json"
     if not dec_path.is_file():
         raise FileNotFoundError(f"decisions.json not found in {feature_dir}")
     data = json.loads(dec_path.read_text(encoding="utf-8"))
+
+    fit_data = _load_optional_json(feature_dir / "fitness.json") or {}
+    fit_map: dict[str, str] = {}
+    for c in fit_data.get("checks", []):
+        cid = c.get("id")
+        if cid:
+            fit_map[cid] = c.get("description") or c.get("name") or c.get("title") or ""
+
+    sub_data = _load_optional_json(feature_dir / "subagents.json") or {}
+    roster = sub_data.get("roster", [])
+
     lines = [f"# {data.get('feature', feature_dir.name)}"]
-    for d in data.get("decisions", []):
-        lines.append(f"- {d['id']} {d['topic']}: {d['choice']}")
-        for c in d.get("constraints", []):
-            lines.append(f"  - constraint: {c}")
-        if d.get("hitl"):
-            lines.append(f"  - HITL: {d['hitl']}")
-        for fid in d.get("fitness", []):
-            lines.append(f"  - {fid}")
+    if mode == "tech":
+        for d in data.get("decisions", []):
+            title = d.get("title") or d["topic"]
+            lines.append(f"- {d['id']} {d['topic']}: {title}")
+            if d.get("choice"):
+                lines.append(f"  - choice: {d['choice']}")
+            for c in d.get("constraints", []):
+                lines.append(f"  - constraint: {c}")
+            if d.get("hitl"):
+                lines.append(f"  - HITL: {d['hitl']}")
+            for fid in d.get("fitness", []):
+                desc = fit_map.get(fid, "")
+                lines.append(f"  - {fid}: {desc}" if desc else f"  - {fid}")
+        if data.get("negative_scope"):
+            lines.append("- negative_scope")
+            for item in data["negative_scope"]:
+                lines.append(f"  - {item}")
+        if data.get("replan_if"):
+            lines.append("- replan_if")
+            for item in data["replan_if"]:
+                lines.append(f"  - {item}")
+    else:
+        lines.append("- Decisions")
+        for d in data.get("decisions", []):
+            title = d.get("title") or d["topic"]
+            status = d.get("status", "proposed")
+            lines.append(f"  - **{d['id']} — {title}** ({d['topic']}, {status})")
+            plain = (d.get("plain_summary") or "").strip()
+            summary = plain if plain else _short_text(d.get("choice", ""), 140)
+            if summary:
+                lines.append(f"    - Summary: {summary}")
+            if (d.get("context") or "").strip():
+                lines.append(f"    - Why: {_short_text(d['context'], 140)}")
+            ex = d.get("executor") or {}
+            if ex:
+                ex_str = ex.get("type", "")
+                if ex.get("name"):
+                    ex_str += f": {ex['name']}"
+                if ex.get("tier"):
+                    ex_str += f" ({ex['tier']})"
+                lines.append(f"    - Owner: {ex_str}")
+            if d.get("hitl"):
+                lines.append(f"    - Human approval (HITL): {_short_text(str(d['hitl']), 120)}")
+            cs = d.get("constraints", [])
+            if cs:
+                lines.append("    - Guardrails")
+                for c in cs[:3]:
+                    lines.append(f"      - {_short_text(c, 120)}")
+                if len(cs) > 3:
+                    lines.append(f"      - (+{len(cs) - 3} more in decisions.md)")
+            fits = d.get("fitness", [])
+            if fits:
+                lines.append("    - Verification")
+                for fid in fits:
+                    desc = fit_map.get(fid, "")
+                    lines.append(f"      - {fid}: {_short_text(desc, 90)}" if desc else f"      - {fid}")
+
+        if data.get("negative_scope"):
+            lines.append("- Out of scope (do not touch)")
+            for item in data["negative_scope"]:
+                lines.append(f"  - {_short_text(item, 120)}")
+
+        if roster:
+            lines.append("- Agents & permissions")
+            for r in roster:
+                name = r.get("name", "?")
+                rmode = r.get("mode", "")
+                tier = r.get("authority_tier", "")
+                model = _roster_model(r)
+                parts = [p for p in (rmode, tier, model) if p]
+                if rmode == "writer" and r.get("owns"):
+                    parts.append(f"owns: {', '.join(r['owns'])}")
+                lines.append(f"  - **{name}**: {', '.join(parts)}")
+
+        if data.get("replan_if"):
+            lines.append("- Re-plan triggers")
+            for item in data["replan_if"]:
+                lines.append(f"  - {_short_text(item, 120)}")
+
     out_path = feature_dir / "mindmap" / "decisions.md"
     atomic_write_text(out_path, "\n".join(lines) + "\n")
-    return {"ok": True, "output": str(out_path)}
+    return {"ok": True, "mode": mode, "output": str(out_path)}
 
 
 def _repo_root_for(feature_dir: Path) -> Path:
@@ -1624,6 +1726,7 @@ def main() -> int:
 
     p_mm = sub.add_parser("mindmap-md")
     p_mm.add_argument("feature_dir")
+    p_mm.add_argument("--mode", choices=["human", "tech"], default="human", help="human (default, concise for Gate 1) or tech (full technical details)")
 
     p_fr = sub.add_parser("freeze", help="Human Gate 1: write lock.json pinning contracts, agents and models")
     p_fr.add_argument("feature_dir")
@@ -1682,7 +1785,7 @@ def main() -> int:
             print(json.dumps(res, indent=2, ensure_ascii=False))
             return code
         if args.cmd == "mindmap-md":
-            res = cmd_mindmap_md(Path(args.feature_dir).resolve())
+            res = cmd_mindmap_md(Path(args.feature_dir).resolve(), args.mode)
             print(json.dumps(res, indent=2, ensure_ascii=False))
             return 0
         if args.cmd == "init":

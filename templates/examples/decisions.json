@@ -8,6 +8,7 @@
       "topic": "boundary",
       "domain_ref": "1.1",
       "title": "Refund approval boundary",
+      "plain_summary": "AI prepares refund evidence, but a finance lead must approve refunds over 5M VND before execution.",
       "context": "Refunds over 5M VND are irreversible financial operations with compliance risk.",
       "choice": "agent_with_approval: agent prepares ledger check and payload; finance_lead approves before execution.",
       "rejected_alternatives": [
@@ -35,6 +36,7 @@
       "topic": "orchestration",
       "domain_ref": "1.3",
       "title": "Routing + deterministic workflow",
+      "plain_summary": "Route each refund tier through fixed compliance steps instead of an open-ended AI loop.",
       "context": "Inputs fall into clear refund tiers with fixed compliance steps.",
       "choice": "Use deterministic routing + workflow steps instead of an open-ended autonomous loop.",
       "rejected_alternatives": [

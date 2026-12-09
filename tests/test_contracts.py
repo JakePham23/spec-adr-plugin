@@ -279,6 +279,51 @@ class TestWfPlanAdr(unittest.TestCase):
             self.assertIn("markmap", html_txt)
             self.assertIn(urllib.parse.quote("# 001-demo", safe="-_.!~*'()"), html_txt)
 
+    def test_mindmap_md_human_and_tech_modes(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            fdir = Path(td) / "specs" / "001-demo"
+            self._copy_examples(fdir)
+
+            # Default (human) mode
+            mm_human = _run("contracts.py", "mindmap-md", str(fdir))
+            self.assertEqual(mm_human.returncode, 0, mm_human.stderr)
+            md_human = (fdir / "mindmap" / "decisions.md").read_text(encoding="utf-8")
+            self.assertIn("ADR-001 — Refund approval boundary", md_human)
+            self.assertIn("AI prepares refund evidence, but a finance lead must approve refunds over 5M VND before execution.", md_human)
+            self.assertIn("Out of scope (do not touch)", md_human)
+            self.assertIn("Agents & permissions", md_human)
+            self.assertIn("FIT-01", md_human)
+
+            # Tech mode
+            mm_tech = _run("contracts.py", "mindmap-md", str(fdir), "--mode", "tech")
+            self.assertEqual(mm_tech.returncode, 0, mm_tech.stderr)
+            md_tech = (fdir / "mindmap" / "decisions.md").read_text(encoding="utf-8")
+            self.assertIn("ADR-001 boundary: Refund approval boundary", md_tech)
+            self.assertIn("choice: agent_with_approval:", md_tech)
+            self.assertIn("constraint: billing module must not import llm module directly", md_tech)
+
+            # Backward-compatible without plain_summary
+            dec_path = fdir / "decisions.json"
+            dec = json.loads(dec_path.read_text(encoding="utf-8"))
+            for d in dec["decisions"]:
+                d.pop("plain_summary", None)
+            dec_path.write_text(json.dumps(dec, indent=2), encoding="utf-8")
+            self.assertEqual(_run("contracts.py", "render", str(fdir)).returncode, 0)
+            val = _run("contracts.py", "validate", str(fdir))
+            self.assertEqual(val.returncode, 0, val.stdout + val.stderr)
+            self.assertEqual(_run("contracts.py", "mindmap-md", str(fdir)).returncode, 0)
+            md_fallback = (fdir / "mindmap" / "decisions.md").read_text(encoding="utf-8")
+            self.assertIn("Summary: agent_with_approval:", md_fallback)
+
+            # With fitness description present (e.g. custom fitness metadata)
+            fit_path = fdir / "fitness.json"
+            fit_obj = json.loads(fit_path.read_text(encoding="utf-8"))
+            fit_obj["checks"][0]["description"] = "Verify refund ledger boundary"
+            fit_path.write_text(json.dumps(fit_obj, indent=2), encoding="utf-8")
+            self.assertEqual(_run("contracts.py", "mindmap-md", str(fdir)).returncode, 0)
+            md_fit = (fdir / "mindmap" / "decisions.md").read_text(encoding="utf-8")
+            self.assertIn("FIT-01: Verify refund ledger boundary", md_fit)
+
     def test_run_fitness_pass_and_fail(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             fdir = Path(td) / "specs" / "001-demo"

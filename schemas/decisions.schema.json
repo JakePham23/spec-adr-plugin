@@ -34,6 +34,7 @@
           },
           "domain_ref": { "type": "string" },
           "title": { "type": "string" },
+          "plain_summary": { "type": "string" },
           "context": { "type": "string" },
           "choice": { "type": "string" },
           "rejected_alternatives": {
