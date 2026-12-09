@@ -11,3 +11,4 @@ Applies when `specs/*/decisions.json` exists in this workspace:
 4. **No silent architecture drift:** Never bypass `negative_scope` or approved ADRs. If a change is required, return `needs_adr_amend` and stop for human approval.
 5. **No cheating gates:** Never edit or delete tests or `fitness.json` checks to make a run pass.
 6. **JSON is source of truth:** Edit contract JSON and run `contracts.py render`; never hand-edit generated Markdown.
+7. **Locked run:** After `contracts.py freeze`, stay on the agents and models in `lock.json` and checkpoint with `--agent <name> --model <locked model>`. Changes need an approved ADR and `contracts.py freeze --amend ADR-###`.

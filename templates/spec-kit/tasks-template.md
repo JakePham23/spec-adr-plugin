@@ -1,6 +1,7 @@
 # Tasks: [FEATURE NAME]
 
-## Format: `- [ ] T### [P?] [ADR-###|NO-ADR] Description`
+## Format: `- [ ] T### [P?] [ADR-###|NO-ADR] [@agent] Description`
+`@agent` is the roster owner; required once `subagents.json` has >=2 writers.
 
 ## Phase 1: Setup
 - [ ] T001 [NO-ADR] Verify environment, `contracts.py validate`, and baseline tests

@@ -96,6 +96,7 @@
       "required": ["model_pin", "reverify_on", "owner"],
       "properties": {
         "model_pin": { "type": "string" },
+        "provider": { "type": "string" },
         "reverify_on": {
           "type": "array",
           "minItems": 1,

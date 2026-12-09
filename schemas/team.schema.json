@@ -1,0 +1,45 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "feature",
+    "name",
+    "ajr_ref",
+    "purpose",
+    "members",
+    "moderator",
+    "judge",
+    "conflict_axes",
+    "max_rounds",
+    "termination",
+    "conflict_registry",
+    "shared_tasks",
+    "escalation_target"
+  ],
+  "properties": {
+    "kind": { "type": "string", "enum": ["team"] },
+    "feature": { "type": "string" },
+    "name": { "type": "string" },
+    "ajr_ref": { "type": "string" },
+    "purpose": { "type": "string" },
+    "members": { "type": "array", "minItems": 2, "items": { "type": "string" } },
+    "moderator": { "type": "string" },
+    "judge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "model"],
+      "properties": {
+        "name": { "type": "string" },
+        "provider": { "type": "string" },
+        "model": { "type": "string" }
+      }
+    },
+    "conflict_axes": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+    "max_rounds": { "type": "integer", "minimum": 1, "maximum": 2 },
+    "termination": { "type": "string" },
+    "conflict_registry": { "type": "string" },
+    "shared_tasks": { "type": "string" },
+    "escalation_target": { "type": "string" }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "description": "Provider-neutral map from agent tool names to capabilities, used to check that readonly agents get no write or shell tool. Names compare case-insensitively; a suffix like Bash(git diff:*) counts as its base name. Add your provider's tool names here.",
+  "capabilities": {
+    "read": [
+      "read_file", "read_many_files", "view_file", "list_dir", "list_directory", "grep_search",
+      "search_file_content", "find_by_name", "codebase_search", "glob", "grep", "ls", "read",
+      "view_code_item", "file_search"
+    ],
+    "write": [
+      "write_file", "write_to_file", "edit_file", "replace", "replace_file_content",
+      "multi_replace_file_content", "create_file", "delete_file", "apply_patch", "str_replace_editor",
+      "write", "edit", "multiedit", "notebookedit", "patch"
+    ],
+    "shell": [
+      "run_command", "run_shell_command", "run_terminal_cmd", "execute_command", "shell", "bash",
+      "powershell", "terminal", "exec"
+    ]
+  }
+}

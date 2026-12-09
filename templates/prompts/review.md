@@ -1,11 +1,10 @@
 # Contract Audit Review Task
 
 Feature dir: `{{FEATURE_DIR}}`
-Output path: `{{OUTPUT_PATH}}`
+Audit input: `{{AUDIT_INPUT}}` (written by `contracts.py audit-prep`)
 
 ## Steps
-1. Run `python3 {{PLUGIN_ROOT}}/scripts/contracts.py validate {{FEATURE_DIR}}` and `trace {{FEATURE_DIR}}`.
-2. Run `python3 {{PLUGIN_ROOT}}/scripts/run_fitness.py {{FEATURE_DIR}}`.
-3. Inspect `git diff` against `{{FEATURE_DIR}}/decisions.json` (`constraints`, `negative_scope`) and `subagents.json` (`owns`, `forbidden`).
-4. Write `{{OUTPUT_PATH}}` matching `{{PLUGIN_ROOT}}/schemas/review.schema.json` (`"kind": "review"`).
-5. Return ONLY the compact JSON envelope (`status`, `artifact_paths`, `summary` <= 600 chars, `open_questions`).
+1. Read `{{AUDIT_INPUT}}`: validate result, trace matrix, fitness report and the git diff since the freeze.
+2. Read `{{FEATURE_DIR}}/decisions.json` (`constraints`, `negative_scope`), `{{FEATURE_DIR}}/lock.json` (locked agents and models) and `{{FEATURE_DIR}}/subagents.json` (`owns`, `forbidden`), plus `tasks.md` (`@owner`).
+3. Check the diff against them. Any validate error, lock drift or failing fitness check means `verdict: "fail"`.
+4. Do not write files. Return ONLY the review JSON object matching `{{PLUGIN_ROOT}}/schemas/review.schema.json` (`"kind": "review"`); the orchestrator writes it to the `review_output` path `audit-prep` printed.

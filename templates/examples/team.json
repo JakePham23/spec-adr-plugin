@@ -1,0 +1,16 @@
+{
+  "kind": "team",
+  "feature": "001-demo",
+  "name": "refund-team",
+  "ajr_ref": "ajr-refund-team.json",
+  "purpose": "Negotiate refund payload rules where billing (customer outcome) and ledger (reconciliation) constraints conflict.",
+  "members": ["billing-worker", "ledger-worker"],
+  "moderator": "orchestrator",
+  "judge": { "name": "arch-reviewer", "provider": "", "model": "pro" },
+  "conflict_axes": ["refund speed vs ledger reconciliation completeness"],
+  "max_rounds": 1,
+  "termination": "Judge picks a resolution per conflict after 1 rebuttal round; unresolved conflicts escalate.",
+  "conflict_registry": "arena/<run_id>/conflicts.json",
+  "shared_tasks": "tasks.md",
+  "escalation_target": "finance_lead"
+}

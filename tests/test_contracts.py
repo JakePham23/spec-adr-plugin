@@ -187,6 +187,8 @@ class TestWfPlanAdr(unittest.TestCase):
             fdir = Path(td) / "specs" / "001-demo"
             self._copy_examples(fdir)
             _run("contracts.py", "render", str(fdir))
+            fr = _run("contracts.py", "freeze", str(fdir), "--approved-by", "lead", "--model", "model-a")
+            self.assertEqual(fr.returncode, 0, fr.stdout + fr.stderr)
 
             cp1 = _run(
                 "contracts.py", "checkpoint", str(fdir),

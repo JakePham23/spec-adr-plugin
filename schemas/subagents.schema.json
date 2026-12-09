@@ -26,7 +26,10 @@
             "enum": ["readonly", "propose", "execute_with_approval", "autonomous"]
           },
           "memory_scope": { "type": "array", "items": { "type": "string" } },
-          "handback_trigger": { "type": "string" }
+          "handback_trigger": { "type": "string" },
+          "provider": { "type": "string" },
+          "model": { "type": "string" },
+          "agent_file": { "type": "string" }
         }
       }
     }

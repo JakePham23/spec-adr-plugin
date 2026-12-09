@@ -14,6 +14,7 @@
     "note": { "type": "string" },
     "artifacts": { "type": "array", "items": { "type": "string" } },
     "model": { "type": "string" },
+    "agent": { "type": "string" },
     "git_head": { "type": "string" }
   }
 }

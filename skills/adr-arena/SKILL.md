@@ -22,14 +22,14 @@ Use when a Domain 1 decision has >=2 viable architectural shapes and guessing up
     "rubric": ["simplicity", "verifiability", "cost"],
     "candidates": 3,
     "rebuttal": false,
-    "candidate_type": "self",
-    "judge_type": "self",
-    "candidate_model": "inherit",
-    "judge_model": "pro"
+    "candidate_type": "adr-candidate",
+    "judge_type": "adr-judge",
+    "candidate_model": "<candidate model>",
+    "judge_model": "<a different model>"
   }
   ```
-  (Set `candidate_type: "adr-candidate"` / `judge_type: "adr-judge"` once plugin agents are loaded.)
-- **Fallback (`invoke_subagent`):** Spawn N parallel `adr-candidate` subagents with `templates/prompts/candidate.md`, then 1 readonly `adr-judge` with `templates/prompts/judge.md`, writing the same `arena/<run_id>/` files.
+  The workflow refuses `judge_model` equal to `candidate_model` or `inherit`. Candidates and the judge have read tools only and return JSON; the workflow validates each object against its schema, writes `cand-n/candidate.json` only after all candidates returned (so none can read a peer), shuffles candidate order for the judge, and writes `judge.json` and `result.json`.
+- **Fallback (`invoke_subagent`):** Spawn N parallel `adr-candidate` subagents with `templates/prompts/candidate.md`, collect all their JSON, and only then write `arena/<run_id>/cand-n/candidate.json`; spawn 1 readonly `adr-judge` (different model) with `templates/prompts/judge.md` and write its JSON to `judge.json`. Run `contracts.py render` afterwards.
 - **Debate / Critique only:** Use `/swarm` or Claude Code Agent Team (interactive) only for the rebuttal/critique round after independent `candidate.json` files exist.
 
 ## Phase 3: Pick, Graft & Record

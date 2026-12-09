@@ -33,9 +33,10 @@ Pick the simplest execution mode that satisfies the task, and enforce hard bound
 1. **Briefs:** Generate via `contracts.py brief <feature_dir> --role <name>` (<= 4KB; file paths only, never pasted prose).
 2. **Envelope:** Every subagent/workflow agent returns ONLY `{status, artifact_paths, summary (<=600 chars), open_questions}`. Full artifacts stay on disk.
 3. **Disjoint ownership:** Writers receive non-overlapping `owns` globs and explicit `forbidden` paths, enforced by `contracts.py validate`.
-4. **Readonly reviewers & judges:** Use `adr-judge` and `contract-auditor` (`readonly`, no write tools).
-5. **Blind cross-judge:** Judge runs on a different model/tier than candidates, scoring strictly by path label (`cand-1`, `cand-2`) and ignoring prose length.
-6. **Retries & drift:** Max 2 schema retries -> mark blocker. Run `contract-auditor` after each phase to diff code vs `decisions.json`. Never paste raw logs into main.
+4. **Readonly reviewers & judges:** Use `adr-judge` and `contract-auditor`: read tools only (no write, no shell, no inherited MCP). They return JSON; the workflow or orchestrator validates and writes it. The auditor reads the bundle from `contracts.py audit-prep`.
+5. **Blind cross-judge:** Judge runs on a different model/tier than candidates (`adr_arena.py` refuses equal models), sees candidates in shuffled order, and scores strictly by path label (`cand-1`, `cand-2`), ignoring prose length.
+6. **Locked roster:** After `contracts.py freeze`, delegate only to agents in `lock.json` on their locked model, and checkpoint as `--agent <name> --model <locked model>`.
+7. **Retries & drift:** Max 2 schema retries -> mark blocker. Run `contract-auditor` after each phase to diff code vs `decisions.json`. Never paste raw logs into main.
 
 ## 4. Debate / Negotiation Protocol (Swarm & Agent Team)
 
@@ -44,6 +45,7 @@ Pick the simplest execution mode that satisfies the task, and enforce hard bound
 3. **Structured artifacts & conflict registry:** Pre-filter conflicts (redundant vs. resource-bound vs. logical incompatibility) into JSON files in `arena/<run_id>/`; keep negotiation metadata separate from canonical `decisions.json` edits.
 4. **Judge/moderator termination & escalation:** A readonly judge (from a different model family/tier) or coordinator decides convergence/winner; unresolved trade-offs escalate with rationale to Human Gate 1 instead of being silently dropped.
 5. **Durable state:** Shared task list maps to `state.json` + `tasks.md`; run `contracts.py checkpoint` after each round.
+6. **Team contract:** Declare the team in `team-<name>.json` (members, judge, rounds, conflict registry); see [agent-design-adp](../agent-design-adp/SKILL.md).
 
 ## 5. Anti-Patterns
 

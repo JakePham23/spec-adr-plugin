@@ -15,6 +15,16 @@
       "why": "Requires dynamic tool selection between ledger lookup and invoice extraction before human approval."
     },
     {
+      "approach": "single_llm_call",
+      "sufficient": false,
+      "why": "One call cannot both fetch ledger entries and invoice evidence and reconcile them before the approval step."
+    },
+    {
+      "approach": "single_agent",
+      "sufficient": false,
+      "why": "Running inline in the orchestrator would mix refund evidence into the main context; an isolated subagent keeps briefs and memory scoped."
+    },
+    {
       "approach": "agent_team",
       "sufficient": false,
       "why": "Single-concern bounded task with no conflicting quality axes requiring peer negotiation."
