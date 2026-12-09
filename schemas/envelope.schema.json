@@ -1,0 +1,11 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["status", "artifact_paths", "summary", "open_questions"],
+  "properties": {
+    "status": { "type": "string", "enum": ["ok", "partial", "failed", "needs_adr_amend"] },
+    "artifact_paths": { "type": "array", "items": { "type": "string" } },
+    "summary": { "type": "string", "maxLength": 600 },
+    "open_questions": { "type": "array", "items": { "type": "string" } }
+  }
+}

@@ -1,0 +1,108 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "feature",
+    "agent_name",
+    "ajr_ref",
+    "purpose",
+    "authority",
+    "information_memory",
+    "coordination",
+    "assurance",
+    "evolution"
+  ],
+  "properties": {
+    "kind": { "type": "string", "enum": ["adp"] },
+    "feature": { "type": "string" },
+    "agent_name": { "type": "string" },
+    "ajr_ref": { "type": "string" },
+    "purpose": { "type": "string" },
+    "authority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tier",
+        "allowed_actions",
+        "approval_required_actions",
+        "forbidden_actions",
+        "handback_triggers"
+      ],
+      "properties": {
+        "tier": {
+          "type": "string",
+          "enum": ["readonly", "propose", "execute_with_approval", "autonomous"]
+        },
+        "allowed_actions": { "type": "array", "items": { "type": "string" } },
+        "approval_required_actions": { "type": "array", "items": { "type": "string" } },
+        "forbidden_actions": { "type": "array", "items": { "type": "string" } },
+        "handback_triggers": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "information_memory": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["reads", "writes", "memory_layers", "forbidden_data", "retention"],
+      "properties": {
+        "reads": { "type": "array", "items": { "type": "string" } },
+        "writes": { "type": "array", "items": { "type": "string" } },
+        "memory_layers": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": ["working", "episodic", "semantic", "procedural"]
+          }
+        },
+        "forbidden_data": { "type": "array", "items": { "type": "string" } },
+        "retention": { "type": "string" }
+      }
+    },
+    "coordination": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode", "peers", "max_rounds", "escalation_target"],
+      "properties": {
+        "mode": {
+          "type": "string",
+          "enum": ["inline", "subagent", "workflow", "arena", "swarm", "agent_team"]
+        },
+        "peers": { "type": "array", "items": { "type": "string" } },
+        "max_rounds": { "type": "integer", "minimum": 0, "maximum": 2 },
+        "escalation_target": { "type": "string" }
+      }
+    },
+    "assurance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["fitness_refs", "audit_role", "runtime_verification"],
+      "properties": {
+        "fitness_refs": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "pattern": "^FIT-\\d{2,3}$" }
+        },
+        "audit_role": { "type": "string" },
+        "runtime_verification": { "type": "string" }
+      }
+    },
+    "evolution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["model_pin", "reverify_on", "owner"],
+      "properties": {
+        "model_pin": { "type": "string" },
+        "reverify_on": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string" }
+        },
+        "owner": { "type": "string" }
+      }
+    }
+  }
+}

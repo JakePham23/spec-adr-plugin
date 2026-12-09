@@ -1,0 +1,19 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["kind", "ts", "phase", "step", "status", "note", "artifacts", "model", "git_head"],
+  "properties": {
+    "kind": { "type": "string", "enum": ["journal_entry"] },
+    "ts": { "type": "string" },
+    "phase": {
+      "type": "string",
+      "enum": ["frame", "decide", "arena", "freeze", "plan", "tasks", "analyze", "implement", "verify", "done"]
+    },
+    "step": { "type": "string" },
+    "status": { "type": "string", "enum": ["done", "failed", "blocked"] },
+    "note": { "type": "string" },
+    "artifacts": { "type": "array", "items": { "type": "string" } },
+    "model": { "type": "string" },
+    "git_head": { "type": "string" }
+  }
+}

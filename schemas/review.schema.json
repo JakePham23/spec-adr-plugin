@@ -1,0 +1,24 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["kind", "verdict", "findings", "fitness_summary"],
+  "properties": {
+    "kind": { "type": "string", "enum": ["review"] },
+    "verdict": { "type": "string", "enum": ["pass", "fail"] },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["severity", "message"],
+        "properties": {
+          "severity": { "type": "string", "enum": ["critical", "major", "minor"] },
+          "adr_ref": { "type": "string" },
+          "file": { "type": "string" },
+          "message": { "type": "string" }
+        }
+      }
+    },
+    "fitness_summary": { "type": "string" }
+  }
+}

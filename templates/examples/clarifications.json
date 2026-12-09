@@ -1,0 +1,33 @@
+{
+  "kind": "clarifications",
+  "feature": "001-demo",
+  "spec_ref": "spec.md",
+  "rounds": [
+    {
+      "id": "Q-01",
+      "topic": "boundary",
+      "question": "Should refunds over 5M VND execute autonomously or require human sign-off?",
+      "options_considered": [
+        "agent_with_approval before_execute (finance_lead)",
+        "autonomous agent with post-hoc audit"
+      ],
+      "chosen": "agent_with_approval before_execute (finance_lead)",
+      "rationale": "Refunds are irreversible financial transfers with high compliance risk (Domain 1.1).",
+      "impact_on_adr": "ADR-001 sets executor=agent_with_approval and hitl=before_execute."
+    },
+    {
+      "id": "Q-02",
+      "topic": "orchestration",
+      "question": "Which orchestration pattern fits the refund intake and tiering flow?",
+      "options_considered": [
+        "deterministic routing + fixed workflow",
+        "open-ended autonomous agent loop"
+      ],
+      "chosen": "deterministic routing + fixed workflow",
+      "rationale": "Inputs map cleanly to known compliance tiers; deterministic routing avoids 2.7x cost overhead.",
+      "impact_on_adr": "ADR-002 locks orchestration=workflow with strict JSON output."
+    }
+  ],
+  "unresolved_assumptions": [],
+  "ready_for_adr": true
+}

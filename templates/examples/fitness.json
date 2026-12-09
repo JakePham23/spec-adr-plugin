@@ -1,0 +1,19 @@
+{
+  "kind": "fitness",
+  "checks": [
+    {
+      "id": "FIT-01",
+      "cmd": "python3 -c \"print('FIT-01 boundary check ok')\"",
+      "expect": "exit0",
+      "timeout_sec": 30,
+      "adr_refs": ["ADR-001"]
+    },
+    {
+      "id": "FIT-02",
+      "cmd": "python3 -c \"print('FIT-02 routing schema ok')\"",
+      "expect": "exit0",
+      "timeout_sec": 30,
+      "adr_refs": ["ADR-002"]
+    }
+  ]
+}

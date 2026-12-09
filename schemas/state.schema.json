@@ -1,0 +1,39 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "feature",
+    "phase",
+    "last_step",
+    "next_action",
+    "blockers",
+    "model",
+    "git_head",
+    "updated_at",
+    "counters"
+  ],
+  "properties": {
+    "kind": { "type": "string", "enum": ["state"] },
+    "feature": { "type": "string" },
+    "phase": {
+      "type": "string",
+      "enum": ["frame", "decide", "arena", "freeze", "plan", "tasks", "analyze", "implement", "verify", "done"]
+    },
+    "last_step": { "type": "string" },
+    "next_action": { "type": "string" },
+    "blockers": { "type": "array", "items": { "type": "string" } },
+    "model": { "type": "string" },
+    "git_head": { "type": "string" },
+    "updated_at": { "type": "string" },
+    "counters": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tasks_done", "tasks_blocked"],
+      "properties": {
+        "tasks_done": { "type": "integer", "minimum": 0 },
+        "tasks_blocked": { "type": "integer", "minimum": 0 }
+      }
+    }
+  }
+}

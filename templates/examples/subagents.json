@@ -1,0 +1,30 @@
+{
+  "kind": "subagents",
+  "roster": [
+    {
+      "name": "billing-worker",
+      "type": "self",
+      "tier": "carbon-high",
+      "mode": "writer",
+      "owns": ["src/billing/**", "tests/billing/**"],
+      "reads": ["specs/001-demo/decisions.json", "specs/001-demo/tasks.md"],
+      "forbidden": ["src/llm/**", "tests/fitness/**", "migrations/**"],
+      "done_when": ["FIT-01 passes", "billing unit tests pass"],
+      "output": "envelope",
+      "authority_tier": "execute_with_approval",
+      "memory_scope": ["working", "episodic:journal.jsonl"],
+      "handback_trigger": "refund > 5M VND or ledger mismatch"
+    },
+    {
+      "name": "arch-reviewer",
+      "type": "contract-auditor",
+      "tier": "pro",
+      "mode": "readonly",
+      "owns": ["specs/001-demo/reviews/**"],
+      "reads": ["specs/001-demo/decisions.json", "specs/001-demo/fitness.json"],
+      "forbidden": ["src/**"],
+      "done_when": ["review JSON written with verdict"],
+      "output": "envelope"
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "kind": "ajr",
+  "feature": "001-demo",
+  "agent_name": "billing-worker",
+  "problem_statement": "Parse unstructured customer refund evidence and prepare ledger-verified refund payloads for refunds over 5M VND.",
+  "alternatives_evaluated": [
+    {
+      "approach": "deterministic_code",
+      "sufficient": false,
+      "why": "Customer attachments and dispute notes are free-form text/images that cannot be parsed reliably with fixed regexes."
+    },
+    {
+      "approach": "fixed_workflow",
+      "sufficient": false,
+      "why": "Requires dynamic tool selection between ledger lookup and invoice extraction before human approval."
+    },
+    {
+      "approach": "agent_team",
+      "sufficient": false,
+      "why": "Single-concern bounded task with no conflicting quality axes requiring peer negotiation."
+    }
+  ],
+  "why_not_deterministic": "Unstructured dispute evidence needs semantic extraction before deterministic ledger checks can run.",
+  "minimal_autonomy_level": "execute_with_approval",
+  "verdict": "agent_justified",
+  "adr_ref": "ADR-001",
+  "approver": "finance_lead"
+}

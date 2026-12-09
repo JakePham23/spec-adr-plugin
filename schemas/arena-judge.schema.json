@@ -1,0 +1,27 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["kind", "run_id", "rubric", "scores", "recommended_base", "graft_suggestions", "verdict"],
+  "properties": {
+    "kind": { "type": "string", "enum": ["arena_judge"] },
+    "run_id": { "type": "string" },
+    "rubric": { "type": "array", "items": { "type": "string" } },
+    "scores": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["candidate", "criterion", "score", "evidence"],
+        "properties": {
+          "candidate": { "type": "string" },
+          "criterion": { "type": "string" },
+          "score": { "type": "integer", "minimum": 1, "maximum": 5 },
+          "evidence": { "type": "string" }
+        }
+      }
+    },
+    "recommended_base": { "type": "string" },
+    "graft_suggestions": { "type": "array", "items": { "type": "string" } },
+    "verdict": { "type": "string" }
+  }
+}

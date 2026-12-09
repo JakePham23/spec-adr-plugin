@@ -1,0 +1,67 @@
+{
+  "kind": "decisions",
+  "feature": "001-demo",
+  "version": "1.0.0",
+  "decisions": [
+    {
+      "id": "ADR-001",
+      "topic": "boundary",
+      "domain_ref": "1.1",
+      "title": "Refund approval boundary",
+      "context": "Refunds over 5M VND are irreversible financial operations with compliance risk.",
+      "choice": "agent_with_approval: agent prepares ledger check and payload; finance_lead approves before execution.",
+      "rejected_alternatives": [
+        {
+          "option": "autonomous agent",
+          "why": "Irreversible and compliance=5; cannot execute without human sign-off."
+        }
+      ],
+      "constraints": [
+        "billing module must not import llm module directly",
+        "all LLM outputs validated against refund_result.v1 schema"
+      ],
+      "hitl": "before_execute for refunds > 5M VND",
+      "executor": {
+        "type": "agent_with_approval",
+        "name": "billing-worker",
+        "tier": "carbon-high"
+      },
+      "fitness": ["FIT-01"],
+      "status": "approved",
+      "why_not_deterministic": "Refund reason classification and unstructured invoice evidence require LLM parsing before human sign-off."
+    },
+    {
+      "id": "ADR-002",
+      "topic": "orchestration",
+      "domain_ref": "1.3",
+      "title": "Routing + deterministic workflow",
+      "context": "Inputs fall into clear refund tiers with fixed compliance steps.",
+      "choice": "Use deterministic routing + workflow steps instead of an open-ended autonomous loop.",
+      "rejected_alternatives": [
+        {
+          "option": "autonomous loop",
+          "why": "2.7x higher cost and unnecessary nondeterminism for fixed compliance steps."
+        }
+      ],
+      "constraints": [
+        "route classification must output strict JSON",
+        "max 3 retries per step"
+      ],
+      "hitl": null,
+      "executor": {
+        "type": "workflow",
+        "name": "refund-router"
+      },
+      "fitness": ["FIT-02"],
+      "status": "approved"
+    }
+  ],
+  "negative_scope": [
+    "do not modify users DB schema",
+    "do not add a new message queue"
+  ],
+  "replan_if": [
+    "new external service required outside approved list",
+    "same fitness check fails > 3 times"
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "genoffice": {
+      "command": "node",
+      "args": [
+        "<path-to-genoffice>/packages/cli/dist/genoffice.cjs",
+        "mcp",
+        "--compact-schemas"
+      ]
+    }
+  }
+}

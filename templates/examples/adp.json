@@ -1,0 +1,50 @@
+{
+  "kind": "adp",
+  "feature": "001-demo",
+  "agent_name": "billing-worker",
+  "ajr_ref": "ajr.json",
+  "purpose": "Prepare ledger-verified refund payloads and route high-value refunds to finance_lead for approval.",
+  "authority": {
+    "tier": "execute_with_approval",
+    "allowed_actions": [
+      "read refund request and ledger entries",
+      "draft refund_result.v1 payload"
+    ],
+    "approval_required_actions": [
+      "submit refund > 5M VND"
+    ],
+    "forbidden_actions": [
+      "modify users DB schema",
+      "bypass finance_lead approval",
+      "import llm module from billing"
+    ],
+    "handback_triggers": [
+      "refund > 5M VND",
+      "ledger mismatch",
+      "schema validation fails twice"
+    ]
+  },
+  "information_memory": {
+    "reads": ["specs/001-demo/decisions.json", "specs/001-demo/tasks.md"],
+    "writes": ["src/billing/**", "tests/billing/**"],
+    "memory_layers": ["working", "episodic"],
+    "forbidden_data": ["raw payment card PAN", "API keys"],
+    "retention": "journal.jsonl for audit; discard working prompt state after task"
+  },
+  "coordination": {
+    "mode": "subagent",
+    "peers": [],
+    "max_rounds": 0,
+    "escalation_target": "finance_lead"
+  },
+  "assurance": {
+    "fitness_refs": ["FIT-01"],
+    "audit_role": "arch-reviewer",
+    "runtime_verification": "Run FIT-01 and real HTTP refund dry-run endpoint"
+  },
+  "evolution": {
+    "model_pin": "carbon-high",
+    "reverify_on": ["model_change", "prompt_change", "schema_change"],
+    "owner": "billing-platform"
+  }
+}

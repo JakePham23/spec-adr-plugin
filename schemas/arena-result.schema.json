@@ -1,0 +1,12 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["kind", "run_id", "envelopes", "judge_path", "dropouts"],
+  "properties": {
+    "kind": { "type": "string", "enum": ["arena_result"] },
+    "run_id": { "type": "string" },
+    "envelopes": { "type": "array", "items": { "type": "object" } },
+    "judge_path": { "type": "string" },
+    "dropouts": { "type": "array", "items": { "type": "string" } }
+  }
+}

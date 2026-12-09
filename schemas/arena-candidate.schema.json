@@ -1,0 +1,83 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["kind", "run_id", "candidate", "question", "design", "alternatives_rejected", "risks"],
+  "properties": {
+    "kind": { "type": "string", "enum": ["arena_candidate"] },
+    "run_id": { "type": "string" },
+    "candidate": { "type": "string" },
+    "question": { "type": "string" },
+    "design": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["summary", "components", "orchestration_pattern", "decisions_proposed"],
+      "properties": {
+        "summary": { "type": "string" },
+        "components": { "type": "array", "items": { "type": "string" } },
+        "orchestration_pattern": { "type": "string" },
+        "decisions_proposed": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "topic",
+              "domain_ref",
+              "title",
+              "context",
+              "choice",
+              "rejected_alternatives",
+              "constraints",
+              "hitl",
+              "executor",
+              "fitness"
+            ],
+            "properties": {
+              "id": { "type": "string", "pattern": "^ADR-\\d{3}$" },
+              "topic": {
+                "type": "string",
+                "enum": ["boundary", "topology", "orchestration", "hitl", "runtime", "other"]
+              },
+              "domain_ref": { "type": "string" },
+              "title": { "type": "string" },
+              "context": { "type": "string" },
+              "choice": { "type": "string" },
+              "rejected_alternatives": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["option", "why"],
+                  "properties": {
+                    "option": { "type": "string" },
+                    "why": { "type": "string" }
+                  }
+                }
+              },
+              "constraints": { "type": "array", "items": { "type": "string" } },
+              "hitl": { "type": ["string", "null"] },
+              "executor": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["type"],
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "enum": ["code", "workflow", "agent", "agent_with_approval", "human"]
+                  },
+                  "name": { "type": "string" },
+                  "tier": { "type": "string" }
+                }
+              },
+              "fitness": { "type": "array", "items": { "type": "string", "pattern": "^FIT-\\d{2,3}$" } },
+              "supersedes": { "type": "string", "pattern": "^ADR-\\d{3}$" }
+            }
+          }
+        }
+      }
+    },
+    "alternatives_rejected": { "type": "array", "items": { "type": "string" } },
+    "risks": { "type": "array", "items": { "type": "string" } }
+  }
+}
