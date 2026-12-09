@@ -4,6 +4,7 @@
 import copy
 import importlib.util
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -348,6 +349,78 @@ class TestLock(Base):
         self.assertEqual(r.returncode, 0, r.stdout)
         self.assertEqual(json.loads((self.fdir / "lock.json").read_text(encoding="utf-8"))["reverify_required"], [])
         self.assertEqual(self.checkpoint(*task).returncode, 0)
+
+
+class TestV062Compat(Base):
+    def test_product_scope_adp_skips_coding_roster(self) -> None:
+        ajr_prod = copy.deepcopy(self.files["ajr"])
+        ajr_prod["agent_name"] = "runtime-query-agent"
+        adp_prod = copy.deepcopy(self.files["adp"])
+        adp_prod["agent_name"] = "runtime-query-agent"
+        adp_prod["scope"] = "product"
+        adp_prod["ajr_ref"] = "ajr-product.json"
+        adp_prod["coordination"]["peers"] = ["runtime-peer-agent"]
+
+        ajr_peer = copy.deepcopy(self.files["ajr"])
+        ajr_peer["agent_name"] = "runtime-peer-agent"
+        adp_peer = copy.deepcopy(self.files["adp"])
+        adp_peer["agent_name"] = "runtime-peer-agent"
+        adp_peer["scope"] = "product"
+        adp_peer["ajr_ref"] = "ajr-peer.json"
+        adp_peer["coordination"]["peers"] = []
+
+        self.files["ajr-product"] = ajr_prod
+        self.files["adp-product"] = adp_prod
+        self.files["ajr-peer"] = ajr_peer
+        self.files["adp-peer"] = adp_peer
+        self.materialize()
+        out = self.validate()
+        self.assertTrue(out["ok"], out)
+
+        # Without scope="product" (defaults to "coding"), absent agent still fails.
+        del self.files["adp-product"]["scope"]
+        self.materialize()
+        self.assertError("is not in the subagents.json roster")
+
+    def test_global_agent_dir_resolution(self) -> None:
+        self.files["subagents"]["roster"][0]["type"] = "custom-global"
+        self.materialize()
+        with tempfile.TemporaryDirectory() as td_home:
+            gdir = Path(td_home) / ".gemini" / "config" / "agents"
+            gdir.mkdir(parents=True, exist_ok=True)
+            (gdir / "custom-global.md").write_text(
+                "---\nname: custom-global\nmodel: carbon-high\ntools:\n  - read_file\n  - write_file\n---\n",
+                encoding="utf-8",
+            )
+            env = dict(os.environ, HOME=td_home)
+            res = subprocess.run(
+                [sys.executable, str(SCRIPTS_DIR / "contracts.py"), "validate", str(self.fdir)],
+                capture_output=True, text=True, timeout=60, env=env,
+            )
+            self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
+            out = json.loads(res.stdout)
+            self.assertTrue(out["ok"], out)
+            bw = next(a for a in out["agents"] if a["name"] == "billing-worker")
+            self.assertEqual(bw["agent_file"], "~/.gemini/config/agents/custom-global.md")
+
+    def test_audit_prep_untracked_and_repo_override(self) -> None:
+        self.materialize()
+        with tempfile.TemporaryDirectory() as td_repo:
+            repo = Path(td_repo)
+            subprocess.run(["git", "-C", str(repo), "init"], check=True, capture_output=True)
+            subprocess.run(["git", "-C", str(repo), "config", "user.name", "Tester"], check=True, capture_output=True)
+            subprocess.run(["git", "-C", str(repo), "config", "user.email", "t@example.com"], check=True, capture_output=True)
+            (repo / "tracked.py").write_text("x = 1\n", encoding="utf-8")
+            subprocess.run(["git", "-C", str(repo), "add", "tracked.py"], check=True, capture_output=True)
+            subprocess.run(["git", "-C", str(repo), "commit", "-m", "init"], check=True, capture_output=True)
+            (repo / "new_untracked.py").write_text("y = 2\n", encoding="utf-8")
+
+            prep = _run("audit-prep", str(self.fdir), "--repo", str(repo))
+            self.assertEqual(prep.returncode, 0, prep.stderr)
+            prep_out = json.loads(prep.stdout)
+            audit_md = Path(prep_out["audit_input"]).read_text(encoding="utf-8")
+            self.assertIn("## git status --short", audit_md)
+            self.assertIn("?? new_untracked.py", audit_md)
 
 
 if __name__ == "__main__":

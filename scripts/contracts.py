@@ -52,6 +52,7 @@ MODE_TO_APPROACH = {
 }
 # Provider-neutral places where an agent definition `<type>.md` may live, relative to the repo root.
 AGENT_SEARCH_DIRS = [".agents/agents", ".claude/agents", ".gemini/agents", ".codex/agents", ".opencode/agent"]
+GLOBAL_AGENT_SEARCH_DIRS = [".gemini/config/agents", ".claude/agents", ".agents/agents"]
 TOOL_CAPS_PATH = SCHEMAS_DIR / "tool-capabilities.json"
 
 
@@ -312,6 +313,9 @@ def _display_path(p: Path, repo: Path) -> str:
     for base, prefix in ((PLUGIN_ROOT, "plugin:"), (repo.resolve(), "")):
         if rp.is_relative_to(base):
             return prefix + rp.relative_to(base).as_posix()
+    home = Path.home().resolve()
+    if rp.is_relative_to(home):
+        return "~/" + rp.relative_to(home).as_posix()
     return rp.as_posix()
 
 
@@ -324,11 +328,19 @@ def _resolve_agent_file(feature_dir: Path, r: dict) -> tuple[Path | None, str | 
     t = r.get("type") or "self"
     if t == "self":
         return None, None
-    for d in [PLUGIN_ROOT / "agents"] + [repo / x for x in AGENT_SEARCH_DIRS]:
+    search_dirs = (
+        [PLUGIN_ROOT / "agents"]
+        + [repo / x for x in AGENT_SEARCH_DIRS]
+        + [Path.home() / x for x in GLOBAL_AGENT_SEARCH_DIRS]
+    )
+    for d in search_dirs:
         p = d / f"{t}.md"
         if p.is_file():
             return p, None
-    return None, f"agent type '{t}' has no definition (looked in plugin agents/ and {', '.join(AGENT_SEARCH_DIRS)}; or set agent_file)"
+    return None, (
+        f"agent type '{t}' has no definition (looked in plugin agents/, {', '.join(AGENT_SEARCH_DIRS)}, "
+        f"and ~/{', ~/'.join(GLOBAL_AGENT_SEARCH_DIRS)}; or set agent_file)"
+    )
 
 
 def _agent_lock_entries(feature_dir: Path, roster: list[dict], errors: list[str], warnings: list[str]) -> list[dict]:
@@ -459,11 +471,14 @@ def _check_agent_contracts(
             errors.append(f"{p.name}: assurance.fitness_refs need a fitness.json")
         if tier == "autonomous" and not (coord.get("escalation_target") or "").strip():
             errors.append(f"{p.name}: autonomous authority requires non-empty coordination.escalation_target")
+        scope = a.get("scope", "coding")
         for peer in coord.get("peers", []):
-            if peer not in by_name and peer not in team_names:
+            if peer not in by_name and peer not in team_names and not (scope == "product" and peer in adp_by_agent):
                 errors.append(f"{p.name}: peer '{peer}' is not a roster agent or team")
 
         r = by_name.get(n)
+        if scope == "product" and r is None:
+            continue
         if roster and r is None:
             errors.append(f"{p.name}: agent '{n}' is not in the subagents.json roster")
         if not r:
@@ -1387,7 +1402,7 @@ def cmd_brief(feature_dir: Path, role: str) -> tuple[dict, int]:
     return {"ok": True, "role": role, "bytes": byte_len, "brief": text}, 0
 
 
-def cmd_audit_prep(feature_dir: Path) -> dict:
+def cmd_audit_prep(feature_dir: Path, repo_override: Path | None = None) -> dict:
     """Run the deterministic checks for a readonly auditor and collect them in one file it can read.
 
     The auditor then needs no shell or write tool: it reads the file and returns review JSON, and the
@@ -1409,7 +1424,7 @@ def cmd_audit_prep(feature_dir: Path) -> dict:
     base = (lock or {}).get("git_head") or "HEAD"
     if base == "unknown":
         base = "HEAD"
-    repo = _repo_root_for(feature_dir)
+    repo = repo_override.resolve() if repo_override else _repo_root_for(feature_dir)
 
     def _git(*a: str) -> str:
         try:
@@ -1425,10 +1440,12 @@ def cmd_audit_prep(feature_dir: Path) -> dict:
     body = [
         f"# Audit input {ts}",
         f"- Feature: `{feature_dir}`",
+        f"- Repo: `{repo}`",
         f"- Diff base: `{base}` ({'lock git_head' if lock else 'HEAD'})",
         "\n## validate\n```json\n" + json.dumps({k: val[k] for k in ("ok", "errors", "warnings")}, indent=2, ensure_ascii=False) + "\n```",
         "\n## trace\n```json\n" + json.dumps(tr["trace"], indent=2, ensure_ascii=False) + "\n```",
         "\n## fitness\n```json\n" + fit_section + "\n```",
+        "\n## git status --short\n```\n" + _git("status", "--short") + "\n```",
         "\n## git diff --stat\n```\n" + _git("diff", "--stat", base) + "\n```",
         "\n## git diff\n```diff\n" + diff + "\n```",
         "",
@@ -1737,6 +1754,7 @@ def main() -> int:
 
     p_ap = sub.add_parser("audit-prep", help="Collect validate/trace/fitness/diff for a readonly auditor")
     p_ap.add_argument("feature_dir")
+    p_ap.add_argument("--repo", default=None, help="Git repo/worktree to diff (default: repo containing feature_dir)")
 
     p_init = sub.add_parser("init")
     p_init.add_argument("feature_dir")
@@ -1770,7 +1788,7 @@ def main() -> int:
             print(json.dumps(res, indent=2, ensure_ascii=False))
             return code
         if args.cmd == "audit-prep":
-            res = cmd_audit_prep(Path(args.feature_dir).resolve())
+            res = cmd_audit_prep(Path(args.feature_dir).resolve(), Path(args.repo) if args.repo else None)
             print(json.dumps(res, indent=2, ensure_ascii=False))
             return 0
         if args.cmd == "resume":

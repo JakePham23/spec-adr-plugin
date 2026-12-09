@@ -315,11 +315,14 @@ class TestWfPlanAdr(unittest.TestCase):
             md_fallback = (fdir / "mindmap" / "decisions.md").read_text(encoding="utf-8")
             self.assertIn("Summary: agent_with_approval:", md_fallback)
 
-            # With fitness description present (e.g. custom fitness metadata)
+            # With fitness description present (schema-valid)
             fit_path = fdir / "fitness.json"
             fit_obj = json.loads(fit_path.read_text(encoding="utf-8"))
             fit_obj["checks"][0]["description"] = "Verify refund ledger boundary"
             fit_path.write_text(json.dumps(fit_obj, indent=2), encoding="utf-8")
+            self.assertEqual(_run("contracts.py", "render", str(fdir)).returncode, 0)
+            val_fit = _run("contracts.py", "validate", str(fdir))
+            self.assertEqual(val_fit.returncode, 0, val_fit.stdout + val_fit.stderr)
             self.assertEqual(_run("contracts.py", "mindmap-md", str(fdir)).returncode, 0)
             md_fit = (fdir / "mindmap" / "decisions.md").read_text(encoding="utf-8")
             self.assertIn("FIT-01: Verify refund ledger boundary", md_fit)

@@ -17,6 +17,7 @@
     "kind": { "type": "string", "enum": ["adp"] },
     "feature": { "type": "string" },
     "agent_name": { "type": "string" },
+    "scope": { "type": "string", "enum": ["coding", "product"] },
     "ajr_ref": { "type": "string" },
     "purpose": { "type": "string" },
     "authority": {

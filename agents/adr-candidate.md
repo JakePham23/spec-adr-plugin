@@ -3,7 +3,7 @@ name: adr-candidate
 description: Produces an independent architectural candidate proposal (candidate.json) for ADR Arena without seeing peer candidates or the judge rubric.
 subagent: true
 mainAgent: false
-model: pro
+model: inherit
 tools:
   - read_file
 inheritMcp: false

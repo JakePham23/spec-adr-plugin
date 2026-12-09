@@ -13,6 +13,7 @@
         "required": ["id", "cmd", "expect", "adr_refs"],
         "properties": {
           "id": { "type": "string", "pattern": "^FIT-\\d{2,3}$" },
+          "description": { "type": "string" },
           "cmd": { "type": "string" },
           "expect": { "type": "string", "enum": ["exit0"] },
           "timeout_sec": { "type": "integer", "minimum": 1 },
