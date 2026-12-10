@@ -1,6 +1,6 @@
 ---
 name: spec-grill
-description: "Interactive requirements and architecture interview (standalone grill-me + clarify) for Domain 1 ADRs and AJR/ADP. Probes ambiguities branch-by-branch using ask_question and writes clarifications.json + spec.md before locking ADRs."
+description: "Interactive requirements and architecture interview (standalone grill-me + clarify) for Domain 1 ADRs and AJR/ADP. Probes ambiguities branch-by-branch using AskUserQuestion and writes clarifications.json + spec.md before locking ADRs."
 ---
 
 # Spec Grill (Standalone Domain 1 Interview)
@@ -9,7 +9,7 @@ Resolve requirements and architectural ambiguities **before** drafting `decision
 
 ## Core Rules
 1. **Inspect codebase first:** Read existing config, routes, schemas, and `specs/<f>/` before asking. NEVER ask questions already answered by code or repo files.
-2. **Branch-by-branch, max 3 questions/turn:** Use `ask_question` with concrete choices and `(Recommended)` first. Never dump a 10-question wall.
+2. **Branch-by-branch, max 3 questions/turn:** Use the `AskUserQuestion` tool with 2-4 concrete choices and `(Recommended)` first. Never dump a 10-question wall.
 3. **Skip resolved branches:** Only ask about genuine ambiguity or trade-offs.
 
 ## Interview Tree (5 Branches)
@@ -29,7 +29,7 @@ Resolve requirements and architectural ambiguities **before** drafting `decision
 2. Update `specs/<f>/spec.md` (`AC1..ACn`, I/O Contract, `Negative Scope`, `Assumptions`).
 3. Run:
    ```bash
-   P=~/.gemini/config/plugins/wf-plan-adr
+   P=${CLAUDE_PLUGIN_ROOT}
    python3 "$P/scripts/contracts.py" render specs/<f>
    python3 "$P/scripts/contracts.py" validate specs/<f>
    python3 "$P/scripts/contracts.py" checkpoint specs/<f> --phase frame --step spec-grill --status done --note "Clarifications locked" --next "Phase 2 Decide"

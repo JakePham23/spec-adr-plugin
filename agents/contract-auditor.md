@@ -1,13 +1,8 @@
 ---
 name: contract-auditor
 description: Readonly contract auditor that reads the audit-prep bundle (validate, trace, fitness, git diff) and returns a review of the diff against decisions.json, negative_scope, lock.json and ownership.
-subagent: true
-mainAgent: false
-model: pro
-tools:
-  - read_file
-inheritMcp: false
-commandExecutionPolicy: sandbox
+model: opus
+tools: Read, Grep, Glob
 ---
 
 # Contract Auditor

@@ -1516,13 +1516,12 @@ def cmd_init(feature_dir: Path, name: str | None, with_project_files: bool, forc
         repo_root = _repo_root_for(feature_dir)
         proj_map = {
             TEMPLATES_DIR / "project-AGENTS.md": repo_root / "AGENTS.md",
-            TEMPLATES_DIR / "GEMINI.md": repo_root / "GEMINI.md",
             TEMPLATES_DIR / "CLAUDE.md": repo_root / "CLAUDE.md",
             TEMPLATES_DIR / "rules-00-contracts.md": repo_root / ".agents" / "rules" / "00-contracts.md",
             spec_kit_dir / "constitution-template.md": repo_root / ".specify" / "memory" / "constitution.md",
         }
         for src_p, dst_p in proj_map.items():
-            txt = src_p.read_text(encoding="utf-8").replace("[PROJECT_NAME]", repo_root.name).replace("<feature>", feat_name)
+            txt = src_p.read_text(encoding="utf-8").replace("[PROJECT_NAME]", repo_root.name).replace("<feature>", feat_name).replace("<PLUGIN_ROOT>", str(PLUGIN_ROOT))
             _write_if_needed(dst_p, txt, force, created, skipped)
 
     cmd_render(feature_dir)
@@ -1570,8 +1569,8 @@ def cmd_doctor() -> tuple[dict, int]:
         caps_ok = False
     checks.append({"name": "tool_capabilities", "ok": caps_ok})
 
-    arena_ok = (PLUGIN_ROOT / "workflows" / "adr_arena.py").is_file()
-    checks.append({"name": "arena_workflow", "ok": arena_ok})
+    arena_ok = (PLUGIN_ROOT / "scripts" / "arena.py").is_file()
+    checks.append({"name": "arena_script", "ok": arena_ok})
 
     mcp_cfg = PLUGIN_ROOT / "mcp_config.json"
     if mcp_cfg.is_file():

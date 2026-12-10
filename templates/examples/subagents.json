@@ -18,7 +18,7 @@
     {
       "name": "arch-reviewer",
       "type": "contract-auditor",
-      "tier": "pro",
+      "tier": "opus",
       "mode": "readonly",
       "owns": ["specs/001-demo/reviews/**"],
       "reads": ["specs/001-demo/decisions.json", "specs/001-demo/fitness.json"],

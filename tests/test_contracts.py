@@ -367,7 +367,6 @@ class TestWfPlanAdr(unittest.TestCase):
             self.assertEqual(res.returncode, 0, res.stderr)
             for rel in (
                 "AGENTS.md",
-                "GEMINI.md",
                 "CLAUDE.md",
                 ".agents/rules/00-contracts.md",
                 ".specify/memory/constitution.md",

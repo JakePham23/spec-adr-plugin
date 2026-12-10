@@ -36,12 +36,12 @@ specs/<NNN-feature>/
 4. **Lock rule:** After Human Gate 1, `lock.json` pins the contracts and every agent's provider, model, tools and definition file. `validate` reports any change as `lock drift`; `checkpoint` refuses a model that is not locked. Change anything only through a new approved ADR + `contracts.py freeze --amend ADR-###`.
 
 ## Pipeline Phases
-Let `P = ~/.gemini/config/plugins/wf-plan-adr`.
+Let `P = ${CLAUDE_PLUGIN_ROOT}`.
 
 - **Phase 0 — Resume Check:** Run `python3 $P/scripts/contracts.py resume specs/<f>`. On `MODEL CHANGED` or `git HEAD differs`, run `run_fitness.py` + `contract-auditor` first. See [durability-and-context.md](./references/durability-and-context.md).
 - **Phase 1 — Frame (`spec-grill` + `init`):** If `specs/<f>/` is missing, run `python3 $P/scripts/contracts.py init specs/<f> [--with-project-files]`. Run [spec-grill](../spec-grill/SKILL.md) to resolve ambiguities branch-by-branch into `clarifications.json` + `spec.md`. If inputs include `.xlsx`/`.drawio`, extract layout via `python3 $P/scripts/office_layout.py <file>`.
 - **Phase 2 — Decide (Domain 1: 1.1–1.6):** Walk [domain1-checklist.md](./references/domain1-checklist.md) to draft `decisions.json` (`boundary`, `topology`, `orchestration`, `hitl`, `runtime`). If creating product AI agents, `>=2` writable subagents, or an agent team, run [agent-design-adp](../agent-design-adp/SKILL.md) to produce `ajr.json` + `adp.json`.
-- **Phase 3 — Arena (only when >=2 viable options):** Invoke `adr-arena` skill (`workflows/adr_arena.py`) to run independent candidates + blind cross-judge, then pick base + grafts into `decisions.json`.
+- **Phase 3 — Arena (only when >=2 viable options):** Invoke `adr-arena` skill (`scripts/arena.py` + Agent tool) to run independent candidates + blind cross-judge, then pick base + grafts into `decisions.json`.
 - **Phase 4 — Freeze (Human Gate 1):**
   1. Write `decisions.json`, `fitness.json`, `subagents.json`, and `prompts/implement.md` (from `$P/templates/prompts/implement.md`).
   2. Run `contracts.py render specs/<f>`, `contracts.py validate specs/<f>`, `contracts.py mindmap-md specs/<f>`, and `mindmap_render.py specs/<f>/mindmap/decisions.md specs/<f>/mindmap/decisions.html`.
@@ -52,7 +52,7 @@ Let `P = ~/.gemini/config/plugins/wf-plan-adr`.
 - **Phase 7 — Verify (Human Gate 2):** Run `run_fitness.py`, `contracts.py validate`, and real runtime E2E verification (real server/CLI + real request). Report `NOT VERIFIED AT RUNTIME` if blocked.
 
 ## Mode Selection
-See [agent-topology/SKILL.md](../agent-topology/SKILL.md) for the full decision table (`inline` vs `invoke_subagent` vs `run_workflow` vs `adr-arena` vs `/swarm` vs Claude Code Agent Team) and subagent enforcement rules.
+See [agent-topology/SKILL.md](../agent-topology/SKILL.md) for the full decision table (`inline` vs one subagent vs parallel subagents vs `adr-arena` vs Claude Code agent team) and subagent enforcement rules.
 
 ## Re-plan If
 - `replan_if` condition in `decisions.json` triggers, or an approved ADR must be amended (`needs_adr_amend`).

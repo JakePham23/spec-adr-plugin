@@ -6,7 +6,7 @@
   "purpose": "Negotiate refund payload rules where billing (customer outcome) and ledger (reconciliation) constraints conflict.",
   "members": ["billing-worker", "ledger-worker"],
   "moderator": "orchestrator",
-  "judge": { "name": "arch-reviewer", "provider": "", "model": "pro" },
+  "judge": { "name": "arch-reviewer", "provider": "", "model": "opus" },
   "conflict_axes": ["refund speed vs ledger reconciliation completeness"],
   "max_rounds": 1,
   "termination": "Judge picks a resolution per conflict after 1 rebuttal round; unresolved conflicts escalate.",

@@ -9,7 +9,7 @@ Prevent agent-washing and lock down delegated autonomy before building any AI ag
 
 ## When to Trigger vs Skip
 - **Skip:** Inline edits on 1–3 files, or a single `readonly` lookup/audit subagent.
-- **REQUIRED:** Creating a product AI agent, a multi-agent workflow, `>= 2` writable coding subagents, or an agent team / `/swarm`.
+- **REQUIRED:** Creating a product AI agent, a multi-agent workflow, `>= 2` writable coding subagents, or a Claude Code agent team.
 
 ## Step 1 — AJR Gate (`ajr.json`, Minimal Justified Autonomy)
 Evaluate alternatives from simplest to most autonomous in `specs/<f>/ajr.json` (schema: `schemas/ajr.schema.json`):
@@ -18,7 +18,7 @@ Evaluate alternatives from simplest to most autonomous in `specs/<f>/ajr.json` (
 3. `single_llm_call`
 4. `single_agent`
 5. `subagents` (hub-and-spoke)
-6. `agent_team` (peer negotiation / `/swarm`)
+6. `agent_team` (peer negotiation, Claude Code agent team)
 
 Every approach simpler than the one you choose MUST appear with `sufficient: false`, and the chosen one must not be marked insufficient (`contracts.py validate` enforces the ladder; ADP `coordination.mode` gives the chosen approach: `inline`->`single_agent`, `workflow`->`fixed_workflow`, `subagent`/`arena`->`subagents`, `agent_team`/`swarm`->`agent_team`). `approver` must name a human and `adr_ref` an ADR in `decisions.json`.
 
@@ -36,14 +36,14 @@ Specify all 6 pillars in `specs/<f>/adp.json` (schema: `schemas/adp.schema.json`
 6. **Evolution:** Pin `model_pin` (exact model ID of your provider, equal to the roster `tier`/`model`), optional `provider`, `reverify_on` triggers (`model_change`, `prompt_change`, `schema_change`), and `owner`.
 
 ## Step 3 — Wiring Subagents, Agent Teams & Product Agents
-- **Coding subagents:** Map ADP into `subagents.json`: `owns` disjoint and covering ADP `writes`, `forbidden`, `authority_tier` equal to ADP `authority.tier`, `tier`/`model` equal to `model_pin`, optional `provider`, `memory_scope`, `handback_trigger`. Point `type` at an agent definition (plugin `agents/`, `.agents/agents/`, `.claude/agents/`, `.gemini/agents/`, ...) or set `agent_file`; `type: "self"` runs a copy of the orchestrator. Generate <=4KB briefs via `contracts.py brief <feature_dir> --role <name>`.
-- **Agent team / `/swarm`:** Allowed ONLY when AJR proves competing goals/constraints require peer negotiation (QUARE pattern). Write `team-<name>.json` (schema `schemas/team.schema.json`, example `templates/examples/team.json`): `members` (>=2, all in the roster, each with its own AJR+ADP using `coordination.mode: agent_team`, peers only inside the team), a `judge` that is not a member and runs on a different model, `conflict_axes`, team `max_rounds` (1-2, members may not exceed it), `termination`, `conflict_registry`, `shared_tasks`, and a team AJR (`agent_name` = team name). Enforce: independent drafts first -> bounded rebuttal -> blind cross-judge / Human Gate 1. Never run on Turn 1.
+- **Coding subagents:** Map ADP into `subagents.json`: `owns` disjoint and covering ADP `writes`, `forbidden`, `authority_tier` equal to ADP `authority.tier`, `tier`/`model` equal to `model_pin`, optional `provider`, `memory_scope`, `handback_trigger`. Point `type` at an agent definition (plugin `agents/`, `.agents/agents/`, `.claude/agents/`, ...) or set `agent_file`; `type: "self"` runs a copy of the orchestrator. Generate <=4KB briefs via `contracts.py brief <feature_dir> --role <name>`.
+- **Agent team:** Allowed ONLY when AJR proves competing goals/constraints require peer negotiation (QUARE pattern). Write `team-<name>.json` (schema `schemas/team.schema.json`, example `templates/examples/team.json`): `members` (>=2, all in the roster, each with its own AJR+ADP using `coordination.mode: agent_team`, peers only inside the team), a `judge` that is not a member and runs on a different model, `conflict_axes`, team `max_rounds` (1-2, members may not exceed it), `termination`, `conflict_registry`, `shared_tasks`, and a team AJR (`agent_name` = team name). Enforce: independent drafts first -> bounded rebuttal -> blind cross-judge / Human Gate 1. Never run on Turn 1.
 - **Role check:** `validate` reads each roster agent's definition file. A `readonly` agent must declare a tool allowlist with no write or shell tool (`schemas/tool-capabilities.json` maps tool names of each provider; add yours there), and a model in the file must equal the roster model.
 - **Product AI agents:** Emit runtime guardrail tests matching `authority.forbidden_actions` and `handback_triggers` into `fitness.json`.
 
 ## Step 4 — Validate & Render
 ```bash
-P=~/.gemini/config/plugins/wf-plan-adr
+P=${CLAUDE_PLUGIN_ROOT}
 python3 "$P/scripts/contracts.py" render specs/<f>
 python3 "$P/scripts/contracts.py" validate specs/<f>
 python3 "$P/scripts/contracts.py" checkpoint specs/<f> --phase decide --step adp --status done --note "AJR+ADP validated"

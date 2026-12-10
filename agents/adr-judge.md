@@ -1,13 +1,8 @@
 ---
 name: adr-judge
 description: Readonly cross-judge that scores ADR Arena candidates against a rubric by path label, blind to model identity and ignoring prose length.
-subagent: true
-mainAgent: false
-model: pro
-tools:
-  - read_file
-inheritMcp: false
-commandExecutionPolicy: sandbox
+model: opus
+tools: Read, Grep, Glob
 ---
 
 # ADR Arena Cross-Judge

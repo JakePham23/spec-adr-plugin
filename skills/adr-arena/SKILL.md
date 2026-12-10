@@ -13,24 +13,23 @@ Use when a Domain 1 decision has >=2 viable architectural shapes and guessing up
 3. Choose N = 2–4 candidates.
 
 ## Phase 2: Execute Arena
-- **Default (`run_workflow`):**
-  Call `run_workflow` with `ScriptPath: "~/.gemini/config/plugins/wf-plan-adr/workflows/adr_arena.py"` and `Args`:
-  ```json
-  {
-    "feature_dir": "<abs_path>/specs/<feature>",
-    "question": "<question>",
-    "rubric": ["simplicity", "verifiability", "cost"],
-    "candidates": 3,
-    "rebuttal": false,
-    "candidate_type": "adr-candidate",
-    "judge_type": "adr-judge",
-    "candidate_model": "<candidate model>",
-    "judge_model": "<a different model>"
-  }
-  ```
-  The workflow refuses `judge_model` equal to `candidate_model` or `inherit`. Candidates and the judge have read tools only and return JSON; the workflow validates each object against its schema, writes `cand-n/candidate.json` only after all candidates returned (so none can read a peer), shuffles candidate order for the judge, and writes `judge.json` and `result.json`.
-- **Fallback (`invoke_subagent`):** Spawn N parallel `adr-candidate` subagents with `templates/prompts/candidate.md`, collect all their JSON, and only then write `arena/<run_id>/cand-n/candidate.json`; spawn 1 readonly `adr-judge` (different model) with `templates/prompts/judge.md` and write its JSON to `judge.json`. Run `contracts.py render` afterwards.
-- **Debate / Critique only:** Use `/swarm` or Claude Code Agent Team (interactive) only for the rebuttal/critique round after independent `candidate.json` files exist.
+`scripts/arena.py` does every deterministic step; you spawn the agents with the **Agent** tool. Candidates and the judge have read tools only (`Read`, `Grep`, `Glob`) and return JSON; you write that JSON to the `raw_output` paths the script prints, and the script validates it and writes the real files.
+
+1. **Prepare:**
+   ```bash
+   python3 "${CLAUDE_PLUGIN_ROOT}/scripts/arena.py" prepare specs/<f> \
+     --question "<question>" --rubric "simplicity,verifiability,cost" \
+     --candidates 3 --candidate-model sonnet --judge-model opus [--rebuttal]
+   ```
+   It refuses a judge model equal to the candidate model or `inherit`, and prints one `spawn` entry per candidate.
+2. **Fan out:** In **one message**, call the Agent tool once per `spawn` entry: `subagent_type: "wf-plan-adr:adr-candidate"`, `model: <candidate_model>`, prompt = the content of its `prompt` file. Wait until **all** have returned, then write each returned JSON object to its `raw_output` path (never earlier, so no candidate can read a peer).
+3. **Collect:** `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/arena.py" candidates <run_dir>` validates each object against `arena-candidate.schema.json`, writes `cand-n/candidate.json`, needs >=2 valid candidates, and writes a judge prompt with the candidates in shuffled order.
+4. **Rebuttal (only with `--rebuttal`, max 1 round):** spawn the `rebuttal_spawn` entries the same way (one message, candidate model), write their JSON to `raw_output`, then run `arena.py rebuttals <run_dir>`.
+5. **Judge:** call the Agent tool once with `subagent_type: "wf-plan-adr:adr-judge"`, `model: <judge_model>`, prompt = the content of `prompts/judge.md`. Write its JSON to `raw/judge.json` and run `arena.py judge <run_dir>`; it checks the schema and `recommended_base`, then writes and renders `judge.json` and `result.json`.
+
+On a schema failure, re-spawn that one agent at most twice with the error; after that leave it as a dropout.
+
+- **Debate / Critique only:** Use a Claude Code agent team (interactive) only for a critique round after independent `candidate.json` files exist.
 
 ## Phase 3: Pick, Graft & Record
 1. Read `arena/<run_id>/judge.json` and each `candidate.json` end-to-end.

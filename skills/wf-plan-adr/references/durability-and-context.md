@@ -9,7 +9,7 @@ Grounded in `ccdv-p` (`1-2`, `1-4`, `8-1..8-3`) and `ccar-f` (`1-7`, `3-1`, `3-3
 | **Session persistence** | Keep transcript/progress outside ephemeral containers (`SessionStore`, Git, JSON) | `specs/<f>/state.json` + `journal.jsonl` |
 | **Checkpointing** | Save atomic milestones per task/phase | `contracts.py checkpoint specs/<f> --phase P --step S --status done --note "..."` |
 | **Resumability** | Recover after interruption, restart, `/compact`, or mid-run model switch | `contracts.py resume specs/<f> --model <current>` |
-| **Memory architecture** | Separate short-term vs durable knowledge (`case facts` vs summary; `read_only` decision files) | Working = brief; Episodic = `journal.jsonl`; Semantic = `decisions.json` + `adr/*`; Procedural = `SKILL.md` + `rules/AGENTS.md` |
+| **Memory architecture** | Separate short-term vs durable knowledge (`case facts` vs summary; `read_only` decision files) | Working = brief; Episodic = `journal.jsonl`; Semantic = `decisions.json` + `adr/*`; Procedural = `SKILL.md` + project `AGENTS.md` (imported by `CLAUDE.md`) |
 
 ## 2. Three Failure Scenarios (`ccdv-p` `1-2`, `ccar-f` `1-7`)
 1. **Interruption:** Run `contracts.py resume specs/<f>`, inspect `last_step` and `next_action`, continue from next pending task. Never rely on increasing container timeout or compaction to preserve progress.

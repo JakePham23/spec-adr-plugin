@@ -1,0 +1,14 @@
+{
+  "name": "spec-adr",
+  "description": "Spec-driven ADR contract plugins for Claude Code.",
+  "owner": {
+    "name": "JakePham23"
+  },
+  "plugins": [
+    {
+      "name": "wf-plan-adr",
+      "source": "./",
+      "description": "Domain 1 ADR contract pipeline for Claude Code: spec-grill, spec-bridge, ADR arena, AJR/ADP agent design, locked agents and models."
+    }
+  ]
+}

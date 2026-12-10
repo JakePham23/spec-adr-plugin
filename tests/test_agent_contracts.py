@@ -158,7 +158,7 @@ class TestCrossChecks(Base):
     def test_readonly_agent_with_shell_tool_is_an_error(self) -> None:
         agent = self.fdir / "agents" / "auditor.md"
         agent.parent.mkdir(parents=True, exist_ok=True)
-        agent.write_text("---\nname: auditor\nmodel: pro\ntools: Read, Grep, Bash(git diff:*)\n---\nx\n", encoding="utf-8")
+        agent.write_text("---\nname: auditor\nmodel: opus\ntools: Read, Grep, Bash(git diff:*)\n---\nx\n", encoding="utf-8")
         self.files["subagents"]["roster"][1]["agent_file"] = str(agent)
         self.materialize()
         self.assertError("readonly agent 'arch-reviewer' gets ['shell'] tools")
@@ -166,7 +166,7 @@ class TestCrossChecks(Base):
     def test_readonly_agent_without_tool_allowlist_is_an_error(self) -> None:
         agent = self.fdir / "agents" / "auditor.md"
         agent.parent.mkdir(parents=True, exist_ok=True)
-        agent.write_text("---\nname: auditor\nmodel: pro\n---\nx\n", encoding="utf-8")
+        agent.write_text("---\nname: auditor\nmodel: opus\n---\nx\n", encoding="utf-8")
         self.files["subagents"]["roster"][1]["agent_file"] = str(agent)
         self.materialize()
         self.assertError("has no tools allowlist")
@@ -174,7 +174,7 @@ class TestCrossChecks(Base):
     def test_agent_file_model_must_match_roster(self) -> None:
         self.files["subagents"]["roster"][1]["tier"] = "flash"
         self.materialize()
-        self.assertError("model 'flash' differs from contract-auditor.md model 'pro'")
+        self.assertError("model 'flash' differs from contract-auditor.md model 'opus'")
 
     def test_plugin_readonly_agents_have_no_write_or_shell_tool(self) -> None:
         caps = C._load_tool_caps()
@@ -184,7 +184,9 @@ class TestCrossChecks(Base):
             with self.subTest(agent=name):
                 self.assertFalse(found & {"write", "shell"}, found)
                 self.assertEqual(unknown, [])
-                self.assertEqual(fm.get("inheritMcp"), "false")
+                # Claude Code: an explicit tools allowlist gives no MCP tools unless listed.
+                self.assertTrue(C._agent_tools(fm), "readonly agent needs a tools allowlist")
+                self.assertFalse(any(t.lower().startswith("mcp__") for t in C._agent_tools(fm)))
 
 
 class TestTeam(Base):
@@ -275,7 +277,7 @@ class TestLock(Base):
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         lock = json.loads((self.fdir / "lock.json").read_text(encoding="utf-8"))
         self.assertEqual(lock["orchestrator"]["model"], "orch-1")
-        self.assertEqual({a["name"]: a["model"] for a in lock["agents"]}, {"billing-worker": "carbon-high", "arch-reviewer": "pro"})
+        self.assertEqual({a["name"]: a["model"] for a in lock["agents"]}, {"billing-worker": "carbon-high", "arch-reviewer": "opus"})
         self.assertTrue(self.validate()["ok"])
         self.assertEqual(self.freeze().returncode, 1)  # already frozen
 
@@ -305,11 +307,11 @@ class TestLock(Base):
     def test_agent_definition_drift(self) -> None:
         agent = self.fdir / "agents" / "auditor.md"
         agent.parent.mkdir(parents=True, exist_ok=True)
-        agent.write_text("---\nname: auditor\nmodel: pro\ntools:\n  - read_file\n---\nx\n", encoding="utf-8")
+        agent.write_text("---\nname: auditor\nmodel: opus\ntools:\n  - Read\n---\nx\n", encoding="utf-8")
         self.files["subagents"]["roster"][1]["agent_file"] = str(agent)
         self.materialize()
         self.assertEqual(self.freeze().returncode, 0)
-        agent.write_text("---\nname: auditor\nmodel: pro\ntools:\n  - read_file\n---\nchanged prompt\n", encoding="utf-8")
+        agent.write_text("---\nname: auditor\nmodel: opus\ntools:\n  - Read\n---\nchanged prompt\n", encoding="utf-8")
         self.assertError("lock drift: agent 'arch-reviewer' definition (agent_sha) changed")
 
     def test_amend_model_needs_reverify(self) -> None:

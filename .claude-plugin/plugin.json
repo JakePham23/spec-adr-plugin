@@ -1,0 +1,15 @@
+{
+  "name": "wf-plan-adr",
+  "version": "0.7.0",
+  "description": "Domain 1 ADR contract pipeline for Claude Code: spec-grill interview, standalone spec-bridge, init/doctor CLI, multi-candidate ADR arena, AJR/ADP agent design policy, locked agents and models, durable execution state, and dual JSON/Markdown rendering.",
+  "author": {
+    "name": "JakePham23"
+  },
+  "keywords": [
+    "adr",
+    "architecture",
+    "spec-driven",
+    "contracts",
+    "subagents"
+  ]
+}
